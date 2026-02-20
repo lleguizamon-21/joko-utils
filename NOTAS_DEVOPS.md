@@ -205,7 +205,7 @@ Ejecutando fases de Maven: clean validate compile test package...
 El aprendiz debe:
 - Seleccionar una clase sencilla dentro del código fuente de joko-utils (por ejemplo, alguna utilidad de fechas, UUID u otra funcionalidad simple).
 -  Realizar un cambio mínimo controlado, por ejemplo:
-      -  Ajustar un mensaje de log.
+      -  Ajustar un mensaje de log. 
       -  Agregar un método simple no disruptivo.
 -  Volver a ejecutar el script de pipeline local.
 
@@ -243,4 +243,143 @@ Se parece en la creación del script ya que ambos son instrucciones que pueden s
 ##  ¿En qué etapa del proceso se detectarían fallos de compilación o tests que impedirían desplegar a un entorno productivo?
 
 El la fase de compilación
+
+
+--------------------------------------------------------------------------------------------------------
+#  Ejercicio práctico - DevOps-002
+## Introducción a la Infraestructura de CI: Docker y Jenkins
+
+## 2. Actividades del ejercicio
+### 2.1. Instalación y configuración de Docker Engine
+El alumno debe:
+- Investigar y ejecutar los comandos para instalar Docker Engine (Community Edition) desde el repositorio oficial de Docker para Ubuntu.
+
+- Para instalar docker primeramente instalamos algunos paquetes previos necesarios con el siguiente comando
+
+**$ sudo apt install ca-certificates curl**
+
+- Luego agregamos la clave GPG 
+ 
+**$ sudo install -m 0755 -d /etc/apt/keyrings**
+**$ sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc**
+**$ sudo chmod a+r /etc/apt/keyrings/docker.asc**
+
+- Agregamos el repositorio Docker a las fuentes de Apt
+
+**$  sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF**
+
+-  Actualizamos de nuevo la lista  de paquetes para que se reconozca la adición
+
+**$ sudo apt upadate**
+
+- Para instalar la versión más reciente de Docker ejecutamos el siguiente comando 
+
+**$ sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin**
+
+- Confirmamos si Docker se está ejecutando con:
+
+**$ sudo systemctl status docker**
+
+- Configurar su usuario de Linux para que pueda ejecutar comandos de Docker sin necesidad de usar sudo (gestión del grupo docker).
+
+- Para ejecutar Docker sin privilegios de sudo se debe seguir  los siguientes pasos 
+- Crear el grupo docker 
+
+**$ sudo groupadd docker**
+
+- Añadir nuestro usuario
+
+**$ sudo usermod -aG docker $USER**
+
+Luego cerramos sesión y volvemos a iniciar para que se guarden los cambios
+
+- Verificar la instalación ejecutando el contenedor de prueba hello-world.
+Podemos  ejecutar el contenedor  de prueba  con:
+
+**$ docker run hello-world**
+
+resultado:
+
+lleguizamon@lleguizamon-System-Product-Name:~$ docker run hello-world
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+- Al ejecutar 
+
+**$ Docker  --version**
+
+lleguizamon@lleguizamon-System-Product-Name:~$ docker --version
+Docker version 29.2.1, build a5c7197
+
+## 2.2. Despliegue de Jenkins en Docker
+### El objetivo es tener un servidor de automatización funcional aislado del sistema operativo principal.
+El alumno debe:
+- Investigar en Docker Hub cuál es la imagen oficial LTS (Long Term Support) de Jenkins (jenkins/jenkins).
+- Diseñar el comando docker run necesario para:
+- Exponer la interfaz web de Jenkins (puerto 8080).
+- Crear y montar un volumen de datos para asegurar la persistencia (esto es crítico: los datos deben sobrevivir a la destrucción del contenedor).
+- Iniciar el contenedor y acceder a los logs para obtener la contraseña inicial de administrador.
+
+- Comando Docker run:
+
+**$ docker run -d -p 8080:8080 -v jenkins_home:/var/jenkins_home --name mi-jenkins jenkins/jenkis:lts**
+
+-d/detached: Corre el cotenedor en segundo plano para seguir usando la terminal
+-p: Mapea el puerto 8080 de mi máquina al puerto 8080 del contenedor
+-v: Crea el volumen de datos con el nombre que se le fue asignado en el comando
+--name: Le asigna un nombre amigable al contenedor para gestionarlo fácilmente
+
+**$  docker ps**
+
+lleguizamon@lleguizamon-System-Product-Name:~$ docker ps
+CONTAINER ID   IMAGE                 COMMAND                  CREATED         STATUS         PORTS                                                    NAMES
+a6278653ce25   jenkins/jenkins:lts   "/usr/bin/tini -- /u…"   9 minutes ago   Up 9 minutes   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp, 50000/tcp   mi-jenkin
+
+## 2.3. Configuración inicial de Jenkins
+El alumno debe acceder a http://localhost:8080 y completar:
+- Desbloqueo con la contraseña inicial.
+- Instalación de plugins sugeridos.
+- Creación del usuario administrador.
+
+## 2.4. Configuración de Herramientas (Global Tool Configuration)
+###  Desafío conceptual: El contenedor de Jenkins NO tiene acceso al SDKMAN! ni al Maven instalados en su Ubuntu en el ejercicio anterior. Es un sistema aislado.
+El alumno debe:
+- Ir a "Administrar Jenkins" > "Tools".
+- Configurar la instalación automática de JDK (preferiblemente JDK 11 o 17, coincidiendo con el proyecto). Nota: Puede requerir una cuenta de Oracle o usar instaladores de Adoptium disponibles en los plugins.
+- Configurar la instalación automática de Maven (versión reciente).
+
+### Por qué Jenkins no puede ver el Java instalado en su máquina host y por qué es necesario configurarlo de nuevo dentro de la herramienta?
+Porque cuando  Jenkins corre en un contenedor este maneja el concepto de caja de cristal y crea un entorno totalmente aislado del sistema operativo principal, por eso es necesario configurar todo de nuevo porque necesita sus propias librerias/herramientas, etc.
+
+## 2.5. Creación del Job "joko-utils-build"
+El alumno debe crear una "Tarea de estilo libre" (Freestyle Project) o un "Pipeline" simple que:
+- Gestione Código Fuente: Se conecte a su repositorio (fork) de Github creado en DevOps-001.
+- Build Environment: Utilice las herramientas Maven y Java configuradas en el punto 2.4.
+- Build Steps: Ejecute los objetivos de Maven: clean package.
+  - Nota: No se debe usar el script run-ci.sh todavía, sino invocar Maven directamente desde la configuración de Jenkins.
+
+
+## 2.6. Ejecución y Verificación
+- Ejecutar la tarea ("Construir ahora").
+- Analizar la "Salida de consola" (Console Output).
+- Verificar que el build termina en SUCCESS.
+- Localizar en el workspace de Jenkins (a través de la interfaz web) el archivo .jar generado.
+El archivo .jar fue localizado en la interfaz web, adjunto captura en la carpeta de evidencias
+
+## 2.7. Reflexión DevOps II
+### ¿Cuál es la ventaja de correr Jenkins en Docker en lugar de instalarlo nativamente en el servidor?
+La ventaja principal es la portabilidad con la que cuenta, se puede mover el  proyecto a cualquier máquina que tenga Docker,  también aislar las dependencias ayuda a evitar conflictos
+
+### ¿Qué es un Volumen en Docker y qué pasaría con tu configuración de Jenkins si no lo hubieras usado al apagar el contenedor?
+El volumen es una carpeta que vive fuera del contenedor, un espacio en el disco duro del host que se usa para guardar  todas sus cosas importantes, el volumen permite que jenkins tenga memoria si no se usa el contenedor sería practicamente un usar y tirar
+
+### En el ejercicio 1 ejecutaste los tests manualmente o por script. ¿Qué valor aporta Jenkins al ejecutar estos tests automáticamente cada vez que se hace un cambio?
+Ejecute los cambios de manera manueal, Jenkins al ejecutar los tests de manera automatica permite detectar errores en cuestión de segundos y adyuda a reducir el  error humano al ser un proceso automatizado
 
