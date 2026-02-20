@@ -383,3 +383,65 @@ El volumen es una carpeta que vive fuera del contenedor, un espacio en el disco 
 ### En el ejercicio 1 ejecutaste los tests manualmente o por script. ¿Qué valor aporta Jenkins al ejecutar estos tests automáticamente cada vez que se hace un cambio?
 Ejecute los cambios de manera manueal, Jenkins al ejecutar los tests de manera automatica permite detectar errores en cuestión de segundos y adyuda a reducir el  error humano al ser un proceso automatizado
 
+--------------------------------------------------------------------------------------------------------
+
+# 3. Actividades del ejercicio
+## 3.1. Adaptación del Job en Jenkins 
+El aprendiz debe:
+- Verificar que el Job existente de Jenkins para joko-utils:
+  - Se ejecuta correctamente en el Jenkins Master.
+  - Genera exitosamente el artefacto .jar del proyecto.
+  - Confirmar que el Jenkins dispone de:
+    - Java/JDK compatible con el proyecto.
+    - Maven operativo para la compilación.
+No se requiere modificar el proceso de build existente, salvo para integrarlo posteriormente con Ansible.
+
+## 3.2. Preparación del despliegue con Ansible
+### 3.2.1. Servidor de Aplicación (Target)
+El aprendiz debe verificar que:
+- El servidor destino es accesible por SSH desde el Jenkins Master.
+- La autenticación se realiza mediante clave pública (sin uso de contraseña).
+
+### 3.2.2. Inventario Ansible
+- Se debe crear o actualizar un inventario de Ansible que defina un grupo de servidores de aplicación (por ejemplo, app_servers), incluyendo:
+  - Host o IP del servidor destino.
+  - Usuario remoto.
+  - Clave privada utilizada para la conexión SSH.
+El aprendiz debe decidir la ubicación del inventario y documentarla.
+
+## 3.3. Creación del playbook de despliegue
+El aprendiz debe crear un playbook (por ejemplo, deploy.yml) que se ejecute sobre el grupo app_servers y realice, como mínimo, las siguientes tareas:
+### 3.3.1. Tareas obligatorias
+- Asegurar la instalación de la versión de Java requerida por la aplicación.
+- Crear el directorio de destino para la aplicación (por ejemplo, bajo /opt).
+- Copiar el artefacto .jar generado por Jenkins desde el workspace hacia el servidor destino.
+
+### 3.3.2. Tareas opcionales (extensión)
+- Crear un servicio systemd para ejecutar la aplicación como demonio.
+- Habilitar y reiniciar el servicio tras cada despliegue.
+El playbook debe:
+- Ser idempotente.
+- Utilizar módulos estándar de Ansible.
+- Permitir recibir variables externas (por ejemplo, la ruta del workspace de Jenkins).
+Si se utiliza un servicio systemd, debe incluirse también la plantilla correspondiente.
+
+## 3.4. Integración de Ansible en Jenkins
+El aprendiz debe modificar el Job de Jenkins para que, solo si el build es exitoso, se ejecute el proceso de despliegue con Ansible.
+Esta integración debe:
+- Ejecutarse como una etapa o paso posterior al build.
+- Invocar el playbook de Ansible con las variables necesarias para localizar el artefacto.
+- Poder implementarse mediante ejecución de shell o mediante el plugin de Ansible (si estuviera disponible).
+- La forma concreta de integración queda a criterio del aprendiz y debe ser documentada.
+
+## 3.5. Ejecución y verificación
+El aprendiz debe ejecutar el Job completo de Jenkins y verificar:
+### 3.5.1. En Jenkins
+- El build del proyecto se completa correctamente.
+- La etapa de despliegue con Ansible se ejecuta sin errores.
+- La salida de consola muestra tareas ejecutadas correctamente (ok / changed).
+### 5.2. En el Servidor de Aplicación
+- Java está instalado y operativo.
+- El archivo .jar se encuentra en el directorio de destino.
+- Si se configuró un servicio:
+- El servicio está activo.
+- La aplicación se está ejecutando correctamente.
