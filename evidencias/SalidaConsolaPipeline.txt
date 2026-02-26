@@ -1,0 +1,41 @@
+Started by user Laila Leguizamon
+Obtained Jenkinsfile from git https://github.com/lleguizamon-21/joko-utils.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/Pipeline script from SCM
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/Pipeline script from SCM/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/lleguizamon-21/joko-utils.git # timeout=10
+Fetching upstream changes from https://github.com/lleguizamon-21/joko-utils.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/lleguizamon-21/joko-utils.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/feature/banner-hola-mundo^{commit} # timeout=10
+Checking out Revision 5075bee5237a762e72fa8813b10a8385646f7264 (refs/remotes/origin/feature/banner-hola-mundo)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 5075bee5237a762e72fa8813b10a8385646f7264 # timeout=10
+Commit message: "Gitignore modificado"
+ > git rev-list --no-walk c44f90793a6b90ae9d3455d4331e1dd0e18a88dc # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Hola Mundo)
+[Pipeline] echo
+Hola Mundo desde la rama banner!
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
